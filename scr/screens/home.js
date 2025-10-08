@@ -3,6 +3,7 @@ import { StyleSheet, Text, View, Button, TextInput, FlatList, SafeAreaView, Aler
 import { useAuth } from '../context/AuthContext';
 import { API_BASE } from '../config/api';
 import { useTheme } from '../context/ThemeContext';
+import { useSocket } from '../context/SocketContext';
 
 
 const home = () => {
@@ -11,6 +12,10 @@ const home = () => {
   const [items, setItems] = useState([]);
   const [title, setTitle] = useState('');
   const [profile, setProfile] = useState(null);
+  const [messageTo, setMessageTo] = useState('');
+  const [messageText, setMessageText] = useState('');
+  const [inbox, setInbox] = useState([]);
+  const { connected, sendPrivateMessage, onPrivateMessage } = useSocket();
 
   async function fetchItems() {
     try {
@@ -66,6 +71,20 @@ const home = () => {
     await signOut();
   }
 
+  useEffect(() => {
+    const unsub = onPrivateMessage((data) => {
+      setInbox((s) => [{ from: data.fromUserId, content: data.content, id: Date.now().toString() }, ...s]);
+    });
+    return () => unsub && unsub();
+  }, [onPrivateMessage]);
+
+  function sendMessage() {
+    if (!messageTo || !messageText) return;
+    sendPrivateMessage(messageTo, messageText);
+    setInbox((s) => [{ from: 'me', content: messageText, id: Date.now().toString() }, ...s]);
+    setMessageText('');
+  }
+
   useEffect(() => { fetchItems(); loadProfile(); }, []);
 
   return (
@@ -99,6 +118,23 @@ const home = () => {
             {item.description && <Text style={[styles.desc, { color: theme.subtext }]}>{item.description}</Text>}
             <View style={{ height: 8 }} />
             <Button title="Delete" color="#b00020" onPress={() => deleteItem(item._id)} />
+          </View>
+        )}
+      />
+
+      <View style={{ height: 12 }} />
+      <Text style={[styles.header, { color: theme.text }]}>Messages ({connected ? 'online' : 'offline'})</Text>
+      <TextInput placeholder="UserId to" placeholderTextColor={theme.subtext} value={messageTo} onChangeText={setMessageTo} style={[styles.input, { backgroundColor: theme.card, color: theme.text }]} />
+      <TextInput placeholder="Message" placeholderTextColor={theme.subtext} value={messageText} onChangeText={setMessageText} style={[styles.input, { backgroundColor: theme.card, color: theme.text }]} />
+      <Button title="Send" onPress={sendMessage} />
+
+      <FlatList
+        data={inbox}
+        keyExtractor={(it) => it.id}
+        renderItem={({ item }) => (
+          <View style={{ padding: 8, borderBottomWidth: 1, borderBottomColor: '#eee' }}>
+            <Text style={{ color: theme.subtext, fontSize: 12 }}>{item.from}</Text>
+            <Text style={{ color: theme.text }}>{item.content}</Text>
           </View>
         )}
       />
