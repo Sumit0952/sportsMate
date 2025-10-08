@@ -1,6 +1,7 @@
 import React, { useState } from 'react'
 import { StyleSheet, Text, View, TextInput, Button, Alert } from 'react-native'
 import { useAuth } from '../context/AuthContext'
+import { useTheme } from '../context/ThemeContext'
 
 const Login = ({ navigation }) => {
   const [email, setEmail] = useState('')
@@ -8,6 +9,7 @@ const Login = ({ navigation }) => {
   const [loading, setLoading] = useState(false)
 
   const { signIn } = useAuth()
+  const { theme } = useTheme()
 
   async function onLogin() {
     if (!email || !password) return Alert.alert('Validation', 'Email and password are required')
@@ -23,13 +25,13 @@ const Login = ({ navigation }) => {
   }
 
   return (
-    <View style={styles.container}>
-      <Text style={styles.title}>Login</Text>
-      <TextInput placeholder="Email" value={email} onChangeText={setEmail} style={styles.input} autoCapitalize='none' />
-      <TextInput placeholder="Password" value={password} onChangeText={setPassword} style={styles.input} secureTextEntry />
+    <View style={[styles.container, { backgroundColor: theme.background }] }>
+      <Text style={[styles.title, { color: theme.text }]}>Login</Text>
+      <TextInput placeholder="Email" placeholderTextColor={theme.subtext} value={email} onChangeText={setEmail} style={[styles.input, { backgroundColor: theme.card, color: theme.text }]} autoCapitalize='none' />
+      <TextInput placeholder="Password" placeholderTextColor={theme.subtext} value={password} onChangeText={setPassword} style={[styles.input, { backgroundColor: theme.card, color: theme.text }]} secureTextEntry />
       <Button title={loading ? 'Signing in...' : 'Sign in'} onPress={onLogin} />
-      <View style={{ height: 12 }} />
-      <Button title="Register" onPress={() => navigation.navigate('Register')} />
+  <View style={{ height: 12 }} />
+  <Button title="Register" onPress={() => navigation.navigate('Register')} />
     </View>
   )
 }

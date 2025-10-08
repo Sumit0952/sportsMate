@@ -2,17 +2,21 @@ import React, { useEffect, useState } from 'react';
 import { StyleSheet, Text, View, Button, TextInput, FlatList, SafeAreaView, Alert } from 'react-native';
 import { useAuth } from '../context/AuthContext';
 import { API_BASE } from '../config/api';
+import { useTheme } from '../context/ThemeContext';
 
 
 const home = () => {
-  const { user, signOut } = useAuth();
+  const { user, token, signOut } = useAuth();
+  const { theme, toggle } = useTheme();
   const [items, setItems] = useState([]);
   const [title, setTitle] = useState('');
   const [profile, setProfile] = useState(null);
 
   async function fetchItems() {
     try {
-      const res = await fetch(`${API_BASE}/items`);
+  const t = token;
+  const headers = t ? { Authorization: `Bearer ${t}` } : {};
+  const res = await fetch(`${API_BASE}/items`, { headers });
       const data = await res.json();
       setItems(data);
     } catch (err) {
@@ -23,11 +27,29 @@ const home = () => {
   async function createItem() {
     if (!title) return;
     try {
-      await fetch(`${API_BASE}/items`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ title }) });
+  const t = token;
+  const headers = { 'Content-Type': 'application/json' };
+  if (t) headers.Authorization = `Bearer ${t}`;
+  await fetch(`${API_BASE}/items`, { method: 'POST', headers, body: JSON.stringify({ title }) });
       setTitle('');
       fetchItems();
     } catch (err) {
       console.warn('Create error:', err.message || err);
+    }
+  }
+
+  async function deleteItem(id) {
+    try {
+  const t = token;
+  const headers = t ? { Authorization: `Bearer ${t}` } : {};
+  const res = await fetch(`${API_BASE}/items/${id}`, { method: 'DELETE', headers });
+      if (res.ok) fetchItems();
+      else {
+        const txt = await res.text();
+        Alert.alert('Delete failed', txt);
+      }
+    } catch (err) {
+      console.warn('Delete error', err.message || err);
     }
   }
 
@@ -47,22 +69,24 @@ const home = () => {
   useEffect(() => { fetchItems(); loadProfile(); }, []);
 
   return (
-    <SafeAreaView style={styles.container}>
-      <Text style={styles.header}>Items</Text>
-      <Text style={styles.sub}>API: {API_BASE}</Text>
-      {profile && <Text style={styles.sub}>Hello, {profile.name}</Text>}
+    <SafeAreaView style={[styles.container, { backgroundColor: theme.background }] }>
+      <Text style={[styles.header, { color: theme.text }]}>Items</Text>
+      <Text style={[styles.sub, { color: theme.subtext }]}>API: {API_BASE}</Text>
+      {profile && <Text style={[styles.sub, { color: theme.subtext }]}>Hello, {profile.name}</Text>}
 
       <View style={styles.inputRow}>
         <TextInput
           placeholder="New title"
           value={title}
           onChangeText={setTitle}
-          style={styles.input}
+          style={[styles.input, { backgroundColor: theme.card, color: theme.text }]}
         />
         <Button title="Add" onPress={createItem} />
       </View>
 
       <Button title="Refresh" onPress={fetchItems} />
+      <View style={{ height: 8 }} />
+      <Button title="Toggle theme" onPress={toggle} />
       <View style={{ height: 8 }} />
       <Button title="Logout" onPress={logout} color="#b00020" />
 
@@ -71,8 +95,10 @@ const home = () => {
         keyExtractor={(item) => item._id}
         renderItem={({ item }) => (
           <View style={styles.item}>
-            <Text style={styles.title}>{item.title}</Text>
-            {item.description && <Text style={styles.desc}>{item.description}</Text>}
+            <Text style={[styles.title, { color: theme.text }]}>{item.title}</Text>
+            {item.description && <Text style={[styles.desc, { color: theme.subtext }]}>{item.description}</Text>}
+            <View style={{ height: 8 }} />
+            <Button title="Delete" color="#b00020" onPress={() => deleteItem(item._id)} />
           </View>
         )}
       />

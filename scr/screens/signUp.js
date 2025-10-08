@@ -1,6 +1,7 @@
 import React, { useState } from 'react'
 import { StyleSheet, Text, View, TextInput, Button, Alert } from 'react-native'
 import { useAuth } from '../context/AuthContext'
+import { useTheme } from '../context/ThemeContext'
 
 const SignUp = ({ navigation }) => {
   const [name, setName] = useState('')
@@ -9,6 +10,7 @@ const SignUp = ({ navigation }) => {
   const [loading, setLoading] = useState(false)
 
   const { signUp } = useAuth()
+  const { theme } = useTheme()
 
   async function onRegister() {
     if (!name || !email || !password) return Alert.alert('Validation', 'All fields are required')
@@ -24,11 +26,11 @@ const SignUp = ({ navigation }) => {
   }
 
   return (
-    <View style={styles.container}>
-      <Text style={styles.title}>Register</Text>
-      <TextInput placeholder="Name" value={name} onChangeText={setName} style={styles.input} />
-      <TextInput placeholder="Email" value={email} onChangeText={setEmail} style={styles.input} autoCapitalize='none' />
-      <TextInput placeholder="Password" value={password} onChangeText={setPassword} style={styles.input} secureTextEntry />
+    <View style={[styles.container, { backgroundColor: theme.background }] }>
+      <Text style={[styles.title, { color: theme.text }]}>Register</Text>
+      <TextInput placeholder="Name" placeholderTextColor={theme.subtext} value={name} onChangeText={setName} style={[styles.input, { backgroundColor: theme.card, color: theme.text }]} />
+      <TextInput placeholder="Email" placeholderTextColor={theme.subtext} value={email} onChangeText={setEmail} style={[styles.input, { backgroundColor: theme.card, color: theme.text }]} autoCapitalize='none' />
+      <TextInput placeholder="Password" placeholderTextColor={theme.subtext} value={password} onChangeText={setPassword} style={[styles.input, { backgroundColor: theme.card, color: theme.text }]} secureTextEntry />
       <Button title={loading ? 'Creating...' : 'Create account'} onPress={onRegister} />
       <View style={{ height: 12 }} />
       <Button title="Back to Login" onPress={() => navigation.goBack()} />
