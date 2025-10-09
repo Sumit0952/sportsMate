@@ -14,6 +14,8 @@ const authRouter = require('./routes/auth');
 app.use('/api/auth', authRouter);
 const profileRouter = require('./routes/profile');
 app.use('/api/profile', profileRouter);
+const usersRouter = require('./routes/users');
+app.use('/api/users', usersRouter);
 
 const PORT = process.env.PORT || 4000;
 const MONGO_URI = process.env.MONGO_URI;

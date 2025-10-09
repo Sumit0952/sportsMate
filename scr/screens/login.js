@@ -16,7 +16,7 @@ const Login = ({ navigation }) => {
     setLoading(true)
     try {
       await signIn(email, password)
-      navigation.replace('App')
+      // navigation is handled by auth state; no manual navigation here
     } catch (err) {
       Alert.alert('Login failed', err.message || String(err))
     } finally {

@@ -17,7 +17,7 @@ const SignUp = ({ navigation }) => {
     setLoading(true)
     try {
       await signUp(name, email, password)
-      navigation.replace('App')
+      // navigation is driven by auth state, no manual replace here
     } catch (err) {
       Alert.alert('Signup failed', err.message || String(err))
     } finally {

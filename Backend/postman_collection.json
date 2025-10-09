@@ -207,6 +207,34 @@
             ]
           }
         }
+        ,
+        {
+          "name": "Update profile (me)",
+          "request": {
+            "method": "PUT",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{auth_token}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"age\": 28,\n  \"height\": 175,\n  \"weight\": 70,\n  \"goal\": \"muscle gain\",\n  \"fitnessLevel\": \"intermediate\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": { "raw": "{{base_url}}/users/me", "host": [ "{{base_url}}" ], "path": [ "users", "me" ] }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const res = pm.response.json();",
+                  "if (res && res.id) { pm.environment.set('user_profile', JSON.stringify(res)); }"
+                ]
+              }
+            }
+          ]
+        }
       ]
     }
   ]

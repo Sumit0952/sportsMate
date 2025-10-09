@@ -64,8 +64,19 @@ export const AuthProvider = ({ children }) => {
     setUser(null);
   };
 
+  const updateProfile = async (fields) => {
+    if (!token) throw new Error('Not authenticated');
+    const res = await fetch(`${API_BASE}/users/me`, {
+      method: 'PUT', headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` }, body: JSON.stringify(fields)
+    });
+    const body = await res.json();
+    if (!res.ok) throw new Error(body.error || 'Update failed');
+    setUser(body);
+    return body;
+  };
+
   return (
-    <AuthContext.Provider value={{ user, token, loading, signIn, signUp, signOut }}>
+    <AuthContext.Provider value={{ user, token, loading, signIn, signUp, signOut, updateProfile }}>
       {children}
     </AuthContext.Provider>
   );

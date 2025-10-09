@@ -6,6 +6,7 @@ import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import Home from '../screens/home';
 import Login from '../screens/login';
 import SignUp from '../screens/signUp';
+import ProfileDetails from '../screens/profileDetails';
 import { useAuth } from '../context/AuthContext';
 
 const StackNavigation = () => {
@@ -27,6 +28,12 @@ const StackNavigation = () => {
       </Stack.Navigator>
     );
 
+    const ProfileStack = () => (
+      <Stack.Navigator>
+        <Stack.Screen name="ProfileDetails" component={ProfileDetails} options={{ title: 'Profile Details' }} />
+      </Stack.Navigator>
+    );
+
     function MainStack() {
       return (
         <Stack.Navigator>
@@ -35,7 +42,7 @@ const StackNavigation = () => {
       )
     }
 
-    const { user, loading } = useAuth();
+  const { user, token, loading } = useAuth();
 
     if (loading) return (
       <NavigationContainer>
@@ -45,9 +52,12 @@ const StackNavigation = () => {
       </NavigationContainer>
     )
 
+    const isAuthenticated = !!token && !!user;
+    const needsProfile = isAuthenticated && (!user.age || !user.height || !user.weight || !user.fitnessLevel);
+
     return (
       <NavigationContainer>
-        {user ? <MainStack /> : <AuthStack />}
+        {isAuthenticated ? (needsProfile ? <ProfileStack /> : <MainStack />) : <AuthStack />}
       </NavigationContainer>
     )
 }
